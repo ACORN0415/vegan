@@ -98,3 +98,19 @@ install.packages('vegan',
     repos = c('https://vegandevs.r-universe.dev','https://cloud.r-project.org'))
 ```
 
+<!-- fork-validation: start -->
+## Original vs. modified validation
+
+Same inputs in separate R processes on a Ryzen 5 5600 with R 4.1.2. Synthetic inputs use seed 20261203. Timings are medians of three elapsed calls after one warm-up, in milliseconds. CPU worker counts are shown in the column headings. Extremely short timings are sensitive to call overhead.
+
+Times cover the entire Bray–Curtis call, including host/device transfers. GPU timing uses an RTX 3080 after one warm-up call.
+
+| Input | Original 1 | Modified 1 | Modified 8 | Modified CUDA | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| dune observed counts, 20 x 30 | 0.154 | 0.235 | 0.311 | 1.345 | Identical |
+| Absolute-normal dense, 1,200 × 48 | 44.72 | 31.26 | 22.96 | 10.96 | Identical |
+| Dense matrix with many zero values, 4500 x 96 | 1,462.39 | 876.80 | 419.51 | 183.16 | Identical |
+| Integer counts, 256 x 12 | 0.661 | 0.497 | 0.533 | 2.022 | Identical |
+
+Results matched in all 4 cases. Equality checks cover return values, attributes and warning messages. Numeric comparisons allow a relative tolerance of 1e-12 when values are not identical.
+<!-- fork-validation: end -->
