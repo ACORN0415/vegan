@@ -1,1 +1,20 @@
 PKG_LIBS = $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
+
+PKG_CXXFLAGS = $(SHLIB_OPENMP_CXXFLAGS)
+PKG_LIBS += $(SHLIB_OPENMP_CXXFLAGS)
+
+# Leave VEGAN_CUDA empty for a CPU-only build.
+OBJECTS = $(patsubst %.c,%.o,$(wildcard *.c)) $(patsubst %.f,%.o,$(wildcard *.f)) bray_accel.o
+
+all: $(SHLIB)
+
+ifeq ($(VEGAN_CUDA),1)
+NVCC ?= nvcc
+VEGAN_CUDA_ARCH ?= sm_80
+PKG_CPPFLAGS += -DVEGAN_CUDA
+PKG_LIBS += $(VEGAN_CUDA_LIBS)
+OBJECTS += bray_cuda.o
+
+bray_cuda.o: bray_cuda.cu bray_kernel.h bray_cuda.h
+	$(NVCC) -std=c++14 -arch=$(VEGAN_CUDA_ARCH) --fmad=false -Xcompiler=-fPIC -O3 -c $< -o $@
+endif

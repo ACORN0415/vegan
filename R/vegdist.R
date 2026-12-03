@@ -67,7 +67,28 @@
                     " expects some counts > 1, none in row(s) ",
                     paste(which(r1), collapse=", "))
     }
-    d <- .Call(do_vegdist, x, as.integer(method), PACKAGE = "vegan")
+    backend <- getOption("vegan.bray.backend", "original")
+    trace <- getOption("vegan.bray.trace")
+    d <- NULL
+    actual <- "original"
+    metrics <- NULL
+    if (method == 4L && !binary && !identical(backend, "original")) {
+        if (!identical(backend, "cpu") && !identical(backend, "gpu"))
+            stop("vegan.bray.backend must be original, cpu or gpu")
+        d <- .Call(do_bray_accel, x, identical(backend, "gpu"),
+                   getOption("vegan.bray.threads", 1L), trace)
+        if (!is.null(d)) {
+            actual <- backend
+            metrics <- attr(d, "bray_metrics")
+            attr(d, "bray_metrics") <- NULL
+        }
+    }
+    if (is.null(d))
+        d <- .Call(do_vegdist, x, as.integer(method), PACKAGE = "vegan")
+    if (is.environment(trace)) {
+        trace$actual_backend <- actual
+        trace$metrics <- metrics
+    }
     d[d < ZAP] <- 0
     if (anyNA(d))
         warning("missing values in results")
