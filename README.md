@@ -10,6 +10,61 @@ vegetation ecologists.
 [![R-universe](https://vegandevs.r-universe.dev/badges/vegan)](https://vegandevs.r-universe.dev/vegan)
 <!-- badges: end -->
 
+## Experimental Bray–Curtis acceleration in this fork
+
+The `bray-cpu-cuda` branch is based on vegan 2.7-8 and adds optional
+OpenMP and CUDA backends for `vegdist(x, method = "bray")`. The default
+uses the original vegan backend. The accelerated paths use double precision
+for finite, nonnegative real or integer matrices with at least two rows and
+one column. Other inputs, binary distances, and other methods use the
+original backend.
+
+### Install and run
+
+On Linux, install R package build tools and vegan's dependencies, then run
+the following for a CPU build. Multiple CPU threads require an
+OpenMP-enabled R compiler toolchain.
+
+```sh
+git clone --branch bray-cpu-cuda https://github.com/ACORN0415/vegan.git
+cd vegan
+R CMD INSTALL --preclean .
+```
+
+For a CUDA build, run the following from the checkout with a compatible
+NVIDIA driver and CUDA toolkit. The example targets the RTX 3080. Set the
+architecture and toolkit library directory to match your system. Keep the
+library directory in `LD_LIBRARY_PATH` when starting R.
+
+```sh
+toolkit=/usr/local/cuda
+cuda_lib="$toolkit/lib64"
+export LD_LIBRARY_PATH="$cuda_lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+VEGAN_CUDA=1 NVCC="$toolkit/bin/nvcc" VEGAN_CUDA_ARCH=sm_86 \
+  VEGAN_CUDA_LIBS="-L$cuda_lib -lcudart" R CMD INSTALL --preclean .
+```
+
+```r
+x <- matrix(1:12, nrow = 4)
+
+options(vegan.bray.backend = "cpu", vegan.bray.threads = 4L)
+vegan::vegdist(x, method = "bray")
+
+# With the CUDA build installed
+options(vegan.bray.backend = "gpu")
+vegan::vegdist(x, method = "bray")
+```
+
+### Benchmark
+
+On an RTX 3080 and Ryzen 5 5600, CUDA was faster than the fastest tested
+CPU configuration in 6 of 8 cases. For a 1,000 × 1,024 matrix, the median
+warm API call took 26.92 ms on CUDA, 295.46 ms on the fastest CPU
+configuration, and 571.33 ms in original vegan. For 10,000 × 16, the
+fastest CPU took 439.99 ms and CUDA took 686.04 ms. Timings include
+allocation and transfers. See the [benchmark report](https://vegan-bray-benchmark.abloom-sage-9546.chatgpt.site)
+for the full comparison and validation.
+
 Website for the development version of the **vegan** package.
 
 Vignettes are available on [R-universe](https://vegandevs.r-universe.dev/vegan)
