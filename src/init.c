@@ -30,6 +30,7 @@ extern SEXP do_rrarefy(SEXP, SEXP);
 extern SEXP do_qswap(SEXP, SEXP, SEXP, SEXP);
 extern SEXP do_swap(SEXP, SEXP, SEXP, SEXP);
 extern SEXP do_vegdist(SEXP, SEXP);
+extern SEXP do_vegdist_result(SEXP, SEXP, SEXP, SEXP, SEXP);
 extern SEXP do_bray_accel(SEXP, SEXP, SEXP, SEXP);
 extern SEXP do_wcentre(SEXP, SEXP);
 
@@ -65,6 +66,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"do_rrarefy",   (DL_FUNC) &do_rrarefy,   2},
     {"do_swap",      (DL_FUNC) &do_swap,      4},
     {"do_bray_accel", (DL_FUNC) &do_bray_accel, 4},
+    {"do_vegdist_result", (DL_FUNC) &do_vegdist_result, 5},
     {"do_vegdist",   (DL_FUNC) &do_vegdist,   2},
     {"do_wcentre",   (DL_FUNC) &do_wcentre,   2},
     {"test_qrXw",    (DL_FUNC) &test_qrXw,    3},

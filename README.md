@@ -114,3 +114,9 @@ Times cover the entire Bray–Curtis call, including host/device transfers. GPU 
 
 Results matched in all 4 cases. Equality checks cover return values, attributes and warning messages. Numeric comparisons allow a relative tolerance of 1e-12 when values are not identical.
 <!-- fork-validation: end -->
+
+## Expanded optimization
+
+All 22 distance methods now use the shared packed traversal. The CPU path fuses output checks and optionally repacks observations and distributes pairs with OpenMP. For 1,000 rows × 768 columns, row-major Manhattan took 61.5 ms with eight threads versus 421.2 ms in original vegan. Raup–Crick remains serial.
+
+[Project benchmarks](https://github.com/ACORN0415/r-package-performance#확장-검증)

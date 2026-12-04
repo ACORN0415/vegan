@@ -51,7 +51,15 @@
     in the \code{clr} transformation.}
 }
 
-\details{Jaccard (\code{"jaccard"}), Mountford (\code{"mountford"}),
+\details{
+  The experimental CPU path can use OpenMP workers via
+  \code{options(vegan.vegdist.threads = 8L)}. The default is one worker.
+  Raup--Crick calculations run on the main thread. Set
+  \code{options(vegan.vegdist.row_major = TRUE)} to copy the preprocessed
+  input into contiguous observation rows before computing distances. This
+  option uses additional memory and may help with wide inputs.
+
+  Jaccard (\code{"jaccard"}), Mountford (\code{"mountford"}),
   Raup--Crick (\code{"raup"}), Binomial and Chao indices are discussed
   later in this section.  The function also finds indices for presence/
   absence data by setting \code{binary = TRUE}. The following overview

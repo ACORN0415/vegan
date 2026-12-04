@@ -60,7 +60,7 @@
 
 /* Manhattan distance: duplicates base R */
 
-static double veg_manhattan(double *x, int nr, int nc, int i1, int i2)
+static double veg_manhattan(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist;
      int count, j;
@@ -72,8 +72,8 @@ static double veg_manhattan(double *x, int nr, int nc, int i1, int i2)
 	       dist += fabs( x[i1] - x[i2] );
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) dist = NA_REAL;
      return dist;
@@ -85,7 +85,7 @@ static double veg_manhattan(double *x, int nr, int nc, int i1, int i2)
  * Some extra manipulations are needed in the calling R function.
  */
 
-static double veg_gower(double *x, int nr, int nc, int i1, int i2)
+static double veg_gower(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist;
      int count, j;
@@ -97,8 +97,8 @@ static double veg_gower(double *x, int nr, int nc, int i1, int i2)
 	       dist += fabs( x[i1] - x[i2] );
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) dist = NA_REAL;
      dist /= (double) count;
@@ -112,7 +112,7 @@ static double veg_gower(double *x, int nr, int nc, int i1, int i2)
  * presence/absence data this gives Jaccard of binary data.
  */
 
-static double veg_gowerDZ(double *x, int nr, int nc, int i1, int i2)
+static double veg_gowerDZ(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist;
      int count, j;
@@ -126,8 +126,8 @@ static double veg_gowerDZ(double *x, int nr, int nc, int i1, int i2)
 		  count++;
 	      }
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) dist = NA_REAL;
      dist /= (double) count;
@@ -141,7 +141,7 @@ static double veg_gowerDZ(double *x, int nr, int nc, int i1, int i2)
 * moment.
 */
 
-static double veg_euclidean(double *x, int nr, int nc, int i1, int i2)
+static double veg_euclidean(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist, dev;
      int count, j;
@@ -154,8 +154,8 @@ static double veg_euclidean(double *x, int nr, int nc, int i1, int i2)
 	       dist += dev*dev;
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) return NA_REAL;
      return sqrt(dist);
@@ -171,7 +171,7 @@ static double veg_euclidean(double *x, int nr, int nc, int i1, int i2)
 * used for Chord and Hellinger distances.
 */
 
-static double veg_chord(double *x, int nr, int nc, int i1, int i2)
+static double veg_chord(double *x, int stride, int nc, size_t i1, size_t i2)
 {
     double dist, cp = 0.0, ss1 = 0.0, ss2 = 0.0;
     int count = 0, j;
@@ -183,8 +183,8 @@ static double veg_chord(double *x, int nr, int nc, int i1, int i2)
 	    ss1 += x[i1] * x[i1]; /* sum of squares */
 	    ss2 += x[i2] * x[i2];
 	}
-	i1 += nr;
-	i2 += nr;
+	i1 += stride;
+	i2 += stride;
     }
 
     if (count == 0 || ss1 * ss2 <= 0.0) return NA_REAL;
@@ -200,7 +200,7 @@ static double veg_chord(double *x, int nr, int nc, int i1, int i2)
 * stable than working via sqrt(x) data.
 */
 
-static double veg_hellinger(double *x, int nr, int nc, int i1, int i2)
+static double veg_hellinger(double *x, int stride, int nc, size_t i1, size_t i2)
 {
     double dist, cp = 0.0, ss1 = 0.0, ss2 = 0.0;
     int count = 0, j;
@@ -212,8 +212,8 @@ static double veg_hellinger(double *x, int nr, int nc, int i1, int i2)
 	    ss1 += x[i1];
 	    ss2 += x[i2];
 	}
-	i1 += nr;
-	i2 += nr;
+	i1 += stride;
+	i2 += stride;
     }
 
     if (count == 0 || ss1 * ss2 <= 0.0) return NA_REAL;
@@ -225,7 +225,7 @@ static double veg_hellinger(double *x, int nr, int nc, int i1, int i2)
  * 0...1  
 */
 
-static double veg_canberra(double *x, int nr, int nc, int i1, int i2)
+static double veg_canberra(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double numer, denom, dist;
      int count, j;
@@ -246,8 +246,8 @@ static double veg_canberra(double *x, int nr, int nc, int i1, int i2)
 		    }
 	       }
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) return NA_REAL;
      dist /= (double)count;
@@ -261,7 +261,7 @@ static double veg_canberra(double *x, int nr, int nc, int i1, int i2)
  * D11 in Legendre & Legendre 2012, Numerical Ecology.
  */
 
-static double veg_clark(double *x, int nr, int nc, int i1, int i2)
+static double veg_clark(double *x, int stride, int nc, size_t i1, size_t i2)
 {
     double t1, denom, dist;
     int count, j;
@@ -282,8 +282,8 @@ static double veg_clark(double *x, int nr, int nc, int i1, int i2)
 		}
 	    }
 	}
-	i1 += nr;
-	i2 += nr;
+	i1 += stride;
+	i2 += stride;
     }
     if (count == 0) return NA_REAL;
     dist /= (double)count;
@@ -292,7 +292,7 @@ static double veg_clark(double *x, int nr, int nc, int i1, int i2)
 
 /*  Bray-Curtis and Jaccard indices: */
 
-static double veg_bray(double *x, int nr, int nc, int i1, int i2)
+static double veg_bray(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist, total;
      int count, j;
@@ -306,8 +306,8 @@ static double veg_bray(double *x, int nr, int nc, int i1, int i2)
 	       total += x[i1] + x[i2];
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count==0) return NA_REAL;
      dist /= total;
@@ -316,17 +316,17 @@ static double veg_bray(double *x, int nr, int nc, int i1, int i2)
 
 /* Jaccard = 2 * Bray/(1 + Bray) */
 
-static double veg_jaccard(double *x, int nr, int nc, int i1, int i2)
+static double veg_jaccard(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double bray, dist;
-     bray = veg_bray(x, nr, nc, i1, i2);
+     bray = veg_bray(x, stride, nc, i1, i2);
      dist = 2 * bray / (1 + bray);
      return dist;
 }
 
 /* Kulczynski index */
 
-static double veg_kulczynski(double *x, int nr, int nc, int i1, int i2)
+static double veg_kulczynski(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double sim, dist, t1, t2;
      int count, j;
@@ -342,8 +342,8 @@ static double veg_kulczynski(double *x, int nr, int nc, int i1, int i2)
 	       t2 += x[i2];
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count==0) return NA_REAL;
      dist = 1 - sim/t1/2 - sim/t2/2;
@@ -361,7 +361,7 @@ static double veg_kulczynski(double *x, int nr, int nc, int i1, int i2)
  * very meaningful.
  */
 
-static double veg_morisita(double *x, int nr, int nc, int i1, int i2)
+static double veg_morisita(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double sim, dist, t1, t2, tlam1, tlam2;
      int count, j;
@@ -381,8 +381,8 @@ static double veg_morisita(double *x, int nr, int nc, int i1, int i2)
 	       tlam2 += x[i2]*(x[i2] - 1);
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count==0) return NA_REAL;
      if (sim <= 0)
@@ -396,7 +396,7 @@ static double veg_morisita(double *x, int nr, int nc, int i1, int i2)
 
 /* Horn-Morisita index */
 
-static double veg_horn(double *x, int nr, int nc, int i1, int i2)
+static double veg_horn(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double sim, dist,  t1, t2, sq1, sq2;
      int count, j;
@@ -416,8 +416,8 @@ static double veg_horn(double *x, int nr, int nc, int i1, int i2)
 	       sq2 += x[i2]*x[i2];
 	       count++;
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count==0) return NA_REAL;
      dist = 1 - 2*sim/(sq1/t1/t1 + sq2/t2/t2)/t1/t2;
@@ -448,7 +448,7 @@ static double mount_der(double theta, double j, double a, double b)
      return(a*exp(theta*a) + b*exp(theta*b) - (a+b-j)*exp(theta*(a+b-j)));
 }
 
-static double veg_mountford(double *x, int nr, int nc, int i1, int i2)
+static double veg_mountford(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist, oldist, A,  B, J;
      int sim, t1, t2, j, count;
@@ -467,8 +467,8 @@ static double veg_mountford(double *x, int nr, int nc, int i1, int i2)
 		    t2++;
 	       count++;
 	  }
- 	  i1 += nr;
-	  i2 += nr;
+ 	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) return NA_REAL;
      if (t1 == 0 || t2 == 0)
@@ -517,7 +517,7 @@ static double veg_mountford(double *x, int nr, int nc, int i1, int i2)
  * This is a direct port from Bedward's R to C (Jari Oksanen, May 2005).
  */
 
-static double veg_raup(double *x, int nr, int nc, int i1, int i2)
+static double veg_raup(double *x, int stride, int nc, size_t i1, size_t i2)
 {
 	double dist, J, A, B;
 	int sim, t1, t2, j, count;
@@ -536,8 +536,8 @@ static double veg_raup(double *x, int nr, int nc, int i1, int i2)
 				t2++;
 			count++;
 		}
-		i1 += nr;
-		i2 += nr;
+		i1 += stride;
+		i2 += stride;
 	}
 	if (count == 0) return NA_REAL; 
 	J = (double) (sim - 1);
@@ -555,14 +555,14 @@ static double veg_raup(double *x, int nr, int nc, int i1, int i2)
  * to, say, Poisson case.
  */
 
-static double veg_millar(double *x, int nr, int nc, int i1, int i2)
+static double veg_millar(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist, t1, t2, nk, lognk;
      int count, j;
   
      count = 0;
      dist = 0;
-     for (j=0; j<nc; j++, i1 += nr, i2 += nr) {
+     for (j=0; j<nc; j++, i1 += stride, i2 += stride) {
 	  if (!ISNAN(x[i1]) && !ISNAN(x[i2])) {
 	       nk = x[i1] + x[i2];
 	       if (nk == 0) continue;
@@ -584,7 +584,7 @@ static double veg_millar(double *x, int nr, int nc, int i1, int i2)
  * estimating the number of unseen species. June 2006.
  */
 
-static void chaoterms(double *x, int nr, int nc, int i1, int i2,
+static void chaoterms(double *x, int stride, int nc, size_t i1, size_t i2,
 		      double *U, double *V)
 {
     double ionce = 0, itwice = 0, jonce = 0, jtwice = 0, itot = 0, jtot = 0,
@@ -613,8 +613,8 @@ static void chaoterms(double *x, int nr, int nc, int i1, int i2,
 		}
 	    }
 	}
-	i1 += nr;
-	i2 += nr;
+	i1 += stride;
+	i2 += stride;
     }
     if (count==0) {
 	*U = NA_REAL;
@@ -638,10 +638,10 @@ static void chaoterms(double *x, int nr, int nc, int i1, int i2,
     return;
 }
 
-static double veg_chaojaccard(double *x, int nr, int nc, int i1, int i2)
+static double veg_chaojaccard(double *x, int stride, int nc, size_t i1, size_t i2)
 {
     double dist, U, V;
-    chaoterms(x, nr, nc, i1, i2, &U, &V);
+    chaoterms(x, stride, nc, i1, i2, &U, &V);
     if (U <= 0 || V <= 0)
 	dist = 1;
     else
@@ -656,14 +656,14 @@ static double veg_chaojaccard(double *x, int nr, int nc, int i1, int i2)
  *   Appl 14, 1921-1935; 2004 use different but equal formulation.
  */
 
-static double veg_cao(double *x, int nr, int nc, int i1, int i2)
+static double veg_cao(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist, x1, x2, t1, t2;
      int count, j;
   
      count = 0;
      dist = 0;
-     for (j=0; j<nc; j++, i1 += nr, i2 += nr) {
+     for (j=0; j<nc; j++, i1 += stride, i2 += stride) {
 	  if (!ISNAN(x[i1]) && !ISNAN(x[i2])) {
 	       /* skip the rest of the loop if both species are
 		  absent */
@@ -698,7 +698,7 @@ static double veg_cao(double *x, int nr, int nc, int i1, int i2)
  * should be fast).
  */
 
-static double veg_noshared(double *x, int nr, int nc, int i1, int i2)
+static double veg_noshared(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist;
      int j, count;
@@ -712,8 +712,8 @@ static double veg_noshared(double *x, int nr, int nc, int i1, int i2)
 		    break;
 	       }
 	  }
-	  i1 += nr;
-	  i2 += nr;
+	  i1 += stride;
+	  i2 += stride;
      }
      if (count == 0) return NA_REAL;
      return(dist);
@@ -723,7 +723,7 @@ static double veg_noshared(double *x, int nr, int nc, int i1, int i2)
  * vegdist, but must be called separately.
  */
 
-static double veg_matching(double *x, int nr, int nc, int i1, int i2)
+static double veg_matching(double *x, int stride, int nc, size_t i1, size_t i2)
 {
      double dist;
      int j, count, matches;
@@ -735,8 +735,8 @@ static double veg_matching(double *x, int nr, int nc, int i1, int i2)
 	       if (x[i1] == x[i2])
 		    matches++;
 	  }
-	  i1 += nr;
-	  i2 += nr; 
+	  i1 += stride;
+	  i2 += stride; 
      }
      if (count == 0) return NA_REAL;
      dist = 1.0 - (double) matches / (double) count;
@@ -745,14 +745,12 @@ static double veg_matching(double *x, int nr, int nc, int i1, int i2)
 
 /* Driver */
 
-static double (*distfun)(double*, int, int, int, int);
+typedef double (*distance_fn)(double *, int, int, size_t, size_t);
 
-static void veg_distance(double *x, int *nr, int *nc, double *d, int *diag,
-			 int *method)
+static distance_fn select_distance(int method)
 {
-    int dc, i, j;
-    size_t ij; /* can be a long vector exceeding int maximum */
-    switch(*method) {
+    distance_fn distfun;
+    switch(method) {
     case MANHATTAN:
 	distfun = veg_manhattan;
 	break;
@@ -821,41 +819,127 @@ static void veg_distance(double *x, int *nr, int *nc, double *d, int *diag,
 	error("Unknown distance in the internal C function");
     }
 
-    dc = (*diag) ? 0 : 1;
-    ij = 0;
-    for (j=0; j <= *nr; j++) {
-	if (j % 200 == 199)
-	    R_CheckUserInterrupt();
-	for (i=j+dc; i < *nr; i++) {
-	    d[ij++] = distfun(x, *nr, *nc, i, j);
-	}
-    }
+    return distfun;
 }
 
-
-/* .Call interface to veg_distance */
-
 #include <Rinternals.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
+static R_xlen_t packed_start(int col, int rows)
+{
+    return (R_xlen_t) col * (2 * (R_xlen_t) rows - col - 1) / 2;
+}
+
+static int packed_column(R_xlen_t index, int rows)
+{
+    int low = 0, high = rows - 1;
+    while (high - low > 1) {
+        int middle = low + (high - low) / 2;
+        if (packed_start(middle, rows) <= index)
+            low = middle;
+        else
+            high = middle;
+    }
+    return low;
+}
+
+/* Repack observations in tiles so each pair can read adjacent features.
+   The original feature order is preserved for every distance kernel. */
+static double *pack_observations(const double *input, size_t rows, size_t cols)
+{
+    const size_t tile = 32;
+    double *packed = (double *) R_alloc(rows * cols, sizeof(double));
+    for (size_t row = 0; row < rows; row += tile) {
+        R_CheckUserInterrupt();
+        size_t row_end = rows - row < tile ? rows : row + tile;
+        for (size_t col = 0; col < cols; col += tile) {
+            size_t col_end = cols - col < tile ? cols : col + tile;
+            for (size_t j = col; j < col_end; ++j)
+                for (size_t i = row; i < row_end; ++i)
+                    packed[i * cols + j] = input[j * rows + i];
+        }
+    }
+    return packed;
+}
+
+static SEXP vegdist_result(SEXP x, int method, int threads, int finish, double zap,
+                           int row_major)
+{
+    const int rows = nrows(x), features = ncols(x);
+    const R_xlen_t pairs = packed_start(rows - 1, rows);
+    const distance_fn distfun = select_distance(method);
+    SEXP result = PROTECT(allocVector(REALSXP, pairs));
+    x = PROTECT(coerceVector(x, REALSXP));
+    double *input = REAL(x), *output = REAL(result);
+    int missing = 0;
+    const int contiguous = row_major && rows > 1 && features > 1;
+    const size_t offset = contiguous ? features : 1;
+    const int stride = contiguous ? 1 : rows;
+    if (contiguous)
+        input = pack_observations(input, rows, features);
+
+    /* Raup-Crick calls Rmath, which can emit warnings. Run it on the R thread. */
+    if (method == RAUP)
+        threads = 1;
+#ifdef _OPENMP
+    if (threads > omp_get_num_procs())
+        threads = omp_get_num_procs();
+    if (threads > omp_get_thread_limit())
+        threads = omp_get_thread_limit();
+#endif
+
+    const R_xlen_t block_size = 4096, batch_size = 131072;
+    for (R_xlen_t start = 0; start < pairs; start += batch_size) {
+        R_CheckUserInterrupt();
+        const R_xlen_t end = pairs - start < batch_size ? pairs : start + batch_size;
+#ifdef _OPENMP
+        #pragma omp parallel for if(threads > 1 && end - start >= block_size * 2) \
+            num_threads(threads) schedule(static) reduction(|:missing)
+#endif
+        for (R_xlen_t first = start; first < end; first += block_size) {
+            const R_xlen_t last = end - first < block_size ? end : first + block_size;
+            int col = packed_column(first, rows);
+            int row = col + 1 + (int) (first - packed_start(col, rows));
+            for (R_xlen_t ij = first; ij < last; ++ij) {
+                const double value = distfun(input, stride, features, offset * row, offset * col);
+                if (finish) {
+                    output[ij] = value < zap ? 0 : value;
+                    missing |= ISNAN(value);
+                } else {
+                    output[ij] = value;
+                }
+                if (++row == rows)
+                    row = ++col + 1;
+            }
+        }
+    }
+
+    if (missing) {
+        SEXP marker = PROTECT(ScalarLogical(TRUE));
+        setAttrib(result, install("vegdist_missing"), marker);
+        UNPROTECT(1);
+    }
+    UNPROTECT(2);
+    return result;
+}
 
 SEXP do_vegdist(SEXP x, SEXP method)
 {
-    SEXP dist;
-    int nr, nc, imethod = asInteger(method), diag=0;
-    R_xlen_t ndis;
+    return vegdist_result(x, asInteger(method), 1, 0, 0, 0);
+}
 
-    nr = nrows(x);
-    nc = ncols(x);
-    ndis = (R_xlen_t) nr * (nr-1)/2;
-
-    PROTECT(dist = allocVector(REALSXP, ndis));
-    if(TYPEOF(x) != REALSXP)
-	x = coerceVector(x, REALSXP);
-    PROTECT(x);
-
-    veg_distance(REAL(x), &nr, &nc, REAL(dist), &diag, &imethod);
-
-    UNPROTECT(2);
-    return dist;
+SEXP do_vegdist_result(SEXP x, SEXP method, SEXP workers, SEXP zap, SEXP row_major)
+{
+    const int threads = asInteger(workers);
+    if (threads == NA_INTEGER || threads < 1)
+        error("vegan.vegdist.threads must be a positive integer");
+#ifndef _OPENMP
+    if (threads > 1 && asInteger(method) != RAUP)
+        error("vegan was built without OpenMP support");
+#endif
+    return vegdist_result(x, asInteger(method), threads, 1, asReal(zap), asLogical(row_major) == TRUE);
 }
 
 /* Minimum terms for designdist. Returns a matrix where the diagonal

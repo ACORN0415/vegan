@@ -83,14 +83,22 @@
             attr(d, "bray_metrics") <- NULL
         }
     }
-    if (is.null(d))
-        d <- .Call(do_vegdist, x, as.integer(method), PACKAGE = "vegan")
+    if (is.null(d)) {
+        d <- .Call(do_vegdist_result, x, as.integer(method),
+                   getOption("vegan.vegdist.threads", 1L), ZAP,
+                   isTRUE(getOption("vegan.vegdist.row_major", FALSE)))
+        missing_distances <- isTRUE(attr(d, "vegdist_missing"))
+        if (missing_distances)
+            attr(d, "vegdist_missing") <- NULL
+    } else {
+        d[d < ZAP] <- 0
+        missing_distances <- anyNA(d)
+    }
     if (is.environment(trace)) {
         trace$actual_backend <- actual
         trace$metrics <- metrics
     }
-    d[d < ZAP] <- 0
-    if (anyNA(d))
+    if (missing_distances)
         warning("missing values in results")
     ## add attribute maxdist: the maximum value of the distance function
     attr(d, "maxdist") <-
