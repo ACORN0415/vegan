@@ -1,5 +1,7 @@
 # vegan: an R package for community ecologists
 
+[한국어](README.ko.md)
+
 Ordination methods, diversity analysis and other functions for community and
 vegetation ecologists.
 
@@ -119,4 +121,4 @@ Results matched in all 4 cases. Equality checks cover return values, attributes 
 
 All 22 distance methods now use the shared packed traversal. The CPU path fuses output checks and optionally repacks observations and distributes pairs with OpenMP. For 1,000 rows × 768 columns, row-major Manhattan took 61.5 ms with eight threads versus 421.2 ms in original vegan. Raup–Crick remains serial.
 
-[Project benchmarks](https://github.com/ACORN0415/r-package-performance#확장-검증)
+[Project benchmarks](https://github.com/ACORN0415/r-package-performance#expanded-validation)
